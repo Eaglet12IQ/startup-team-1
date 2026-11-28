@@ -6,6 +6,7 @@ import { PropertiesPanel } from '../components/Editor/PropertiesPanel';
 import { useAuth } from '../context/AuthContext';
 import { getSchema, saveSchema, getSchemaHistory, getSchemaVersion, type SchemaHistoryEntry } from '../services/api';
 import type { BlockData } from '../types';
+import { extractBlocks, type SchemaRecord } from '../types';
 
 interface Message {
   role: 'user' | 'assistant' | 'system';
@@ -124,8 +125,7 @@ export function Editor() {
           try {
             const backendSchema = await getSchema(numericId);
             if (!active) return;
-            const payload = backendSchema.payload as { blocks?: BlockData[] } | BlockData[];
-            const loadedBlocks = Array.isArray(payload) ? payload : (payload?.blocks ?? []);
+            const loadedBlocks = extractBlocks(backendSchema.payload) ?? [];
             setBlocks(loadedBlocks);
             setSchemaName(backendSchema.schema_name);
             historyRef.current = [[...loadedBlocks]];
@@ -191,8 +191,7 @@ export function Editor() {
     
     try {
       const versionData = await getSchemaVersion(numericId, entry.commit_sha);
-      const payload = versionData.payload as { blocks?: BlockData[] } | BlockData[];
-      const loadedBlocks = Array.isArray(payload) ? payload : (payload?.blocks ?? []);
+      const loadedBlocks = extractBlocks(versionData.payload) ?? [];
       setBlocks(loadedBlocks);
       setSchemaName(versionData.schema_name);
       setViewingVersion(entry);
@@ -326,7 +325,7 @@ export function Editor() {
     try {
       const numericId = parseInt(projectId || '', 10);
       await saveSchema(
-        blocks as unknown as unknown[],
+        blocks,
         schemaName,
         isNaN(numericId) ? undefined : numericId
       );
@@ -411,11 +410,12 @@ export function Editor() {
     reader.onload = (event) => {
       try {
         const data = JSON.parse(event.target?.result as string);
-        if (data.payload?.blocks && Array.isArray(data.payload.blocks)) {
-          setBlocks(data.payload.blocks);
+        const importedBlocks = extractBlocks(data.payload);
+        if (importedBlocks) {
+          setBlocks(importedBlocks);
           setSchemaName(data.schema_name || defaultSchemaName);
           setSelectedBlockId(null);
-          historyRef.current = [[...data.payload.blocks]];
+          historyRef.current = [[...importedBlocks]];
           historyIndexRef.current = 0;
         } else {
           alert('Неверный формат файла');
@@ -527,10 +527,10 @@ export function Editor() {
   }, [blocks, saveToHistory]);
 
   const handleExport = () => {
-    const data = {
+    const data: SchemaRecord = {
       schema_name: schemaName,
       schema_id: projectId || crypto.randomUUID(),
-      payload: { blocks },
+      payload: blocks,
     };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);

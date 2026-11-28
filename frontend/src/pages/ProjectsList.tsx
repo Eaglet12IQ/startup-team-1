@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router';
 import { PageTransition } from '../components/PageTransition';
 import { getMySchemas, saveSchema, deleteSchema, type BackendSchema } from '../services/api';
+import { extractBlocks } from '../types';
 
 interface Project {
   id: number;
@@ -25,8 +26,7 @@ export function ProjectsList() {
       setLoading(true);
       const schemas = await getMySchemas();
       const mapped: Project[] = schemas.map((s: BackendSchema) => {
-        const payload = s.payload as { blocks?: unknown[] } | unknown[];
-        const blocks = Array.isArray(payload) ? payload : (payload?.blocks ?? []);
+        const blocks = extractBlocks(s.payload) ?? [];
         return {
           id: s.schema_id,
           name: s.schema_name,

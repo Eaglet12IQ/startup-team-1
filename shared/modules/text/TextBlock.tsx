@@ -1,15 +1,16 @@
 import { useRef, useEffect, useState } from 'react';
 import type { ModuleProps } from '../../module';
+import type { TextBlockData } from '../../types';
 
 interface TextBlockProps extends ModuleProps {
-    content: string;
-    fontSize?: number;
-    fontWeight?: string;
-    color?: string;
-    textAlign?: 'left' | 'center' | 'right';
-    verticalAlign?: 'top' | 'center' | 'bottom';
+    content: TextBlockData['content'];
+    fontSize?: TextBlockData['fontSize'];
+    fontWeight?: TextBlockData['fontWeight'];
+    color?: TextBlockData['color'];
+    textAlign?: TextBlockData['textAlign'];
+    verticalAlign?: TextBlockData['verticalAlign'];
     blockHeight?: number;
-    fitText?: boolean;
+    fitText?: TextBlockData['fitText'];
 }
 
 export const TextBlock = ({

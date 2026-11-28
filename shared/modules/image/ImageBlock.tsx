@@ -1,9 +1,10 @@
 import { useState, useEffect, useRef } from 'react';
 import type { ModuleProps } from '../../module';
+import type { ImageBlockData } from '../../types';
 
 interface ImageBlockProps extends ModuleProps {
-  src: string;
-  objectFit?: 'cover' | 'contain' | 'fill';
+  src: ImageBlockData['src'];
+  objectFit?: ImageBlockData['objectFit'];
 }
 
 const FALLBACK = 'data:image/svg+xml,' + encodeURIComponent(

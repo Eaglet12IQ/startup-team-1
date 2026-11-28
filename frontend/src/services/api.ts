@@ -1,3 +1,5 @@
+import type { BlockData } from '../types';
+
 const API_BASE = import.meta.env.VITE_API_URL || '';
 const PI_MODE = import.meta.env.VITE_PI_MODE === 'true';
 
@@ -89,7 +91,7 @@ export interface BackendSchema {
   schema_id: number;
   schema_name: string;
   user_id: number;
-  payload: unknown[];
+  payload: BlockData[];
 }
 
 export interface SchemaHistoryEntry {
@@ -111,7 +113,7 @@ export async function getSchema(schemaId: number): Promise<BackendSchema> {
   return data.data;
 }
 
-export async function saveSchema(payload: unknown[], schemaName: string, schemaId?: number): Promise<void> {
+export async function saveSchema(payload: BlockData[], schemaName: string, schemaId?: number): Promise<void> {
   const body: Record<string, unknown> = { payload, schema_name: schemaName };
   if (schemaId !== undefined) body.schema_id = schemaId;
   const res = await fetchWithAuth(`${API_BASE}/api/save`, {
