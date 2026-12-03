@@ -14,6 +14,6 @@ type TokenStore interface {
 		userID int,
 		expiresAt time.Time,
 	) error
-	IsRefreshTokenValid(ctx context.Context, sessionID uuid.UUID) (bool, error)
+	ClaimRefreshToken(ctx context.Context, sessionID uuid.UUID) (bool, error)
 	RevokeRefreshToken(ctx context.Context, sessionID uuid.UUID) error
 }
