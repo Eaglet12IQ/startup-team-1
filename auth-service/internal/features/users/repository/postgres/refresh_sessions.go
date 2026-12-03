@@ -2,14 +2,12 @@ package users_postgres_repository
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"time"
 
 	core_postgres_pool "auth-service/internal/core/repository/postgres/pool"
 
 	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5"
 )
 
 type RefreshSessionsRepository struct {
@@ -41,7 +39,7 @@ func (r *RefreshSessionsRepository) SaveRefreshToken(
 	return nil
 }
 
-func (r *RefreshSessionsRepository) IsRefreshTokenValid(
+func (r *RefreshSessionsRepository) ClaimRefreshToken(
 	ctx context.Context,
 	sessionID uuid.UUID,
 ) (bool, error) {
@@ -49,21 +47,17 @@ func (r *RefreshSessionsRepository) IsRefreshTokenValid(
 	defer cancel()
 
 	query := `
-	SELECT NOT revoked AND expires_at > now()
-	FROM refresh_sessions
-	WHERE session_id = $1;
+	UPDATE refresh_sessions
+	SET revoked = TRUE
+	WHERE session_id = $1 AND revoked = FALSE AND expires_at > now();
 	`
 
-	var valid bool
-	err := r.pool.QueryRow(ctx, query, sessionID).Scan(&valid)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return false, nil
-	}
+	res, err := r.pool.Exec(ctx, query, sessionID)
 	if err != nil {
-		return false, fmt.Errorf("scan error: %w", err)
+		return false, fmt.Errorf("exec error: %w", err)
 	}
 
-	return valid, nil
+	return res.RowsAffected() == 1, nil
 }
 
 func (r *RefreshSessionsRepository) RevokeRefreshToken(

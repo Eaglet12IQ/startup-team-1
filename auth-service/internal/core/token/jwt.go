@@ -135,20 +135,16 @@ func (t *JWT) RefreshAccessToken(
 		)
 	}
 
-	valid, err := t.tokenStore.IsRefreshTokenValid(ctx, sessionID)
+	claimed, err := t.tokenStore.ClaimRefreshToken(ctx, sessionID)
 	if err != nil {
-		return "", "", fmt.Errorf("check refresh session: %w", err)
+		return "", "", fmt.Errorf("claim refresh session: %w", err)
 	}
 
-	if !valid {
+	if !claimed {
 		return "", "", fmt.Errorf(
 			"%w: refresh session revoked or expired",
 			core_errors.ErrUnauthorized,
 		)
-	}
-
-	if err := t.tokenStore.RevokeRefreshToken(ctx, sessionID); err != nil {
-		return "", "", fmt.Errorf("revoke refresh session: %w", err)
 	}
 
 	access, err := t.GenerateAccess(ctx, claims.UserID)
