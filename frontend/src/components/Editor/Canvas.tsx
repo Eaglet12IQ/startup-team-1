@@ -70,9 +70,10 @@ export const Canvas = ({ blocks, selectedBlockId, onSelectBlock, onUpdateBlock, 
       const deltaX = pt.clientX - dragStartRef.current.x;
       const deltaY = pt.clientY - dragStartRef.current.y;
 
+      // Модель координат: проценты от 0 до 100, центр блока не выходит за холст
       onUpdateBlock(blockId, {
-        x: dragStartRef.current.blockX + (deltaX / rect.width) * 100,
-        y: dragStartRef.current.blockY + (deltaY / rect.height) * 100,
+        x: Math.min(100, Math.max(0, dragStartRef.current.blockX + (deltaX / rect.width) * 100)),
+        y: Math.min(100, Math.max(0, dragStartRef.current.blockY + (deltaY / rect.height) * 100)),
       });
     };
 
@@ -132,8 +133,8 @@ export const Canvas = ({ blocks, selectedBlockId, onSelectBlock, onUpdateBlock, 
       const centerX = (block.x / 100) * rect.width;
       const centerY = (block.y / 100) * rect.height;
 
-      const newWidthPercent = Math.max(5, 2 * (cursorX - centerX) / rect.width * 100);
-      const newHeightPercent = Math.max(5, 2 * (cursorY - centerY) / rect.height * 100);
+      const newWidthPercent = Math.min(100, Math.max(5, 2 * (cursorX - centerX) / rect.width * 100));
+      const newHeightPercent = Math.min(100, Math.max(5, 2 * (cursorY - centerY) / rect.height * 100));
 
       onUpdateBlock(blockId, {
         width: newWidthPercent,

@@ -34,6 +34,11 @@ const NumberInput = ({ value, onChange }: NumberInputProps) => {
   };
 
   const handleBlur = () => {
+    // Модель координат: проценты от 0 до 100 — введённое вне диапазона возвращается в границы
+    const num = parseFloat(localValue);
+    if (!isNaN(num) && localValue !== '' && (num < 0 || num > 100)) {
+      onChange(Math.min(100, Math.max(0, num)));
+    }
     setLocalValue(String(value));
   };
 

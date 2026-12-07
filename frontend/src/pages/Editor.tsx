@@ -6,7 +6,7 @@ import { PropertiesPanel } from '../components/Editor/PropertiesPanel';
 import { useAuth } from '../context/AuthContext';
 import { getSchema, saveSchema, getSchemaHistory, getSchemaVersion, type SchemaHistoryEntry } from '../services/api';
 import type { BlockData } from '../types';
-import { extractBlocks, type SchemaRecord } from '../types';
+import { extractBlocks, validateBlocks, type SchemaRecord } from '../types';
 
 interface Message {
   role: 'user' | 'assistant' | 'system';
@@ -412,11 +412,16 @@ export function Editor() {
         const data = JSON.parse(event.target?.result as string);
         const importedBlocks = extractBlocks(data.payload);
         if (importedBlocks) {
-          setBlocks(importedBlocks);
-          setSchemaName(data.schema_name || defaultSchemaName);
-          setSelectedBlockId(null);
-          historyRef.current = [[...importedBlocks]];
-          historyIndexRef.current = 0;
+          const problem = validateBlocks(importedBlocks);
+          if (problem) {
+            alert(`Неверный формат файла: ${problem}`);
+          } else {
+            setBlocks(importedBlocks);
+            setSchemaName(data.schema_name || defaultSchemaName);
+            setSelectedBlockId(null);
+            historyRef.current = [[...importedBlocks]];
+            historyIndexRef.current = 0;
+          }
         } else {
           alert('Неверный формат файла');
         }

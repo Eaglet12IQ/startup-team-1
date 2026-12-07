@@ -47,8 +47,10 @@ export const TextBlock = ({
 
                 const containerHeight = container.clientHeight;
                 const containerWidth = container.clientWidth;
-                
-                const margin = 2;
+
+                // Допуск подгонки пропорционален высоте блока: одинаковый результат подгонки
+                // на редакторе и на странице дисплея при разных масштабах экрана
+                const margin = containerHeight * 0.006;
                 let minSize = 1;
                 let maxSize = 1000;
                 let finalSize = fontSize;
