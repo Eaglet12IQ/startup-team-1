@@ -42,7 +42,7 @@ func Logger(log *core_logger.Logger) Middleware {
 
 			l := log.With(
 				zap.String("request_id", requestID),
-				zap.String("url", r.URL.User.String()),
+				zap.String("url", r.URL.Path),
 			)
 
 			ctx := context.WithValue(r.Context(), "log", l)
