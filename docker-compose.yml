@@ -132,7 +132,7 @@ services:
     ports:
       - "${APP_PORT}:8080"
     volumes:
-      - ./logs:/app/logs
+      - ./auth-service/logs:/app/logs
     depends_on:
       auth-service-postgres:
         condition: service_healthy

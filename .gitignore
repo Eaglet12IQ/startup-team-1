@@ -8,7 +8,7 @@ __pycache__/
 /.obsidian/community-plugins.json
 /.obsidian/core-plugins.json
 pidisplay.img
-/logs
+/auth-service/logs
 /.idea/
 .env
 .env.*.local
